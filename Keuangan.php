@@ -1,10 +1,24 @@
-
 <?php
 
 class Keuangan {
 
     // PROPERTY (Encapsulation)
     private $transaksi = [];
+    private $sessionKey;
+
+    public function __construct($sessionKey = 'keuangan_transaksi') {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        $this->sessionKey = $sessionKey;
+
+        if (!isset($_SESSION[$this->sessionKey]) || !is_array($_SESSION[$this->sessionKey])) {
+            $_SESSION[$this->sessionKey] = [];
+        }
+
+        $this->transaksi = $_SESSION[$this->sessionKey];
+    }
 
     // METHOD 1: Menambahkan transaksi
     public function tambahTransaksi($jenis, $keterangan, $nominal) {
@@ -29,7 +43,8 @@ class Keuangan {
         }
 
         // LOGIKA VALIDASI 3: Validasi keterangan
-        if (empty(trim($keterangan))) {
+        $keterangan = trim($keterangan);
+        if ($keterangan === "") {
             return "Keterangan tidak boleh kosong!";
         }
 
@@ -37,12 +52,14 @@ class Keuangan {
         $this->transaksi[] = [
             "jenis" => $jenis,
             "keterangan" => $keterangan,
-            "nominal" => $nominal
+            "nominal" => (float) $nominal
         ];
+
+        // Sinkronkan ke $_SESSION agar bertahan antar-request
+        $_SESSION[$this->sessionKey] = $this->transaksi;
 
         return "Transaksi berhasil ditambahkan!";
     }
-
 
     // METHOD 2: Menghitung total pemasukan dan pengeluaran
     public function hitungTotal($jenis) {
@@ -61,7 +78,6 @@ class Keuangan {
         return $total;
     }
 
-
     // METHOD 3: Menghitung saldo akhir
     public function hitungSaldo() {
 
@@ -71,11 +87,16 @@ class Keuangan {
         return $pemasukan - $pengeluaran;
     }
 
-
     // METHOD 4: Menampilkan seluruh transaksi
     public function tampilkanTransaksi() {
 
         return $this->transaksi;
+    }
+
+    // METHOD 5 (Opsional): Reset semua transaksi
+    public function resetTransaksi() {
+        $this->transaksi = [];
+        $_SESSION[$this->sessionKey] = [];
     }
 
 }
