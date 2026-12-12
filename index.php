@@ -1,4 +1,3 @@
-
 <?php
 
 session_start();
@@ -71,8 +70,9 @@ $transaksi = $keuangan->tampilkanTransaksi();
             --table-hover-bg: #f8fafc;
             --input-group-bg: #f8fafc;
             --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
-            --card-shadow-hover: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+            --card-shadow-hover: 0 12px 28px -6px rgba(15, 23, 42, 0.1);
             --card-radius: 16px;
+            --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         [data-bs-theme="dark"] {
@@ -86,7 +86,41 @@ $transaksi = $keuangan->tampilkanTransaksi();
             --table-hover-bg: rgba(30, 41, 59, 0.55);
             --input-group-bg: #1e293b;
             --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
-            --card-shadow-hover: 0 14px 30px -5px rgba(0, 0, 0, 0.5);
+            --card-shadow-hover: 0 16px 32px -6px rgba(0, 0, 0, 0.55);
+        }
+
+        /* Keyframes Animasi */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes rowPopIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes spinOnce {
+            from {
+                transform: rotate(-90deg) scale(0.8);
+                opacity: 0.4;
+            }
+            to {
+                transform: rotate(0deg) scale(1);
+                opacity: 1;
+            }
         }
 
         body {
@@ -95,6 +129,20 @@ $transaksi = $keuangan->tampilkanTransaksi();
             color: var(--text-main);
             padding-bottom: 3rem;
             transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .anim-enter {
+            animation: fadeSlideUp 0.55s var(--ease-smooth) both;
+        }
+
+        .anim-delay-1 { animation-delay: 0.06s; }
+        .anim-delay-2 { animation-delay: 0.12s; }
+        .anim-delay-3 { animation-delay: 0.18s; }
+        .anim-delay-4 { animation-delay: 0.24s; }
+
+        .icon-spin {
+            display: inline-block;
+            animation: spinOnce 0.35s var(--ease-smooth);
         }
 
         /* Navbar / Header */
@@ -116,6 +164,11 @@ $transaksi = $keuangan->tampilkanTransaksi();
             align-items: center;
             justify-content: center;
             font-size: 1.25rem;
+            transition: transform 0.3s var(--ease-smooth);
+        }
+
+        .brand-icon:hover {
+            transform: rotate(-6deg) scale(1.05);
         }
 
         .btn-theme-toggle {
@@ -126,12 +179,17 @@ $transaksi = $keuangan->tampilkanTransaksi();
             padding: 0.5rem 0.85rem;
             font-size: 0.875rem;
             font-weight: 600;
-            transition: all 0.2s ease;
+            transition: all 0.2s var(--ease-smooth);
         }
 
         .btn-theme-toggle:hover {
             border-color: #3b82f6;
             color: #3b82f6;
+            transform: translateY(-1px);
+        }
+
+        .btn-theme-toggle:active {
+            transform: scale(0.97);
         }
 
         /* Cards */
@@ -140,11 +198,11 @@ $transaksi = $keuangan->tampilkanTransaksi();
             border: 1px solid var(--border-subtle);
             border-radius: var(--card-radius);
             box-shadow: var(--card-shadow);
-            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease, border-color 0.25s ease;
+            transition: transform 0.28s var(--ease-smooth), box-shadow 0.28s var(--ease-smooth), background-color 0.25s ease, border-color 0.25s ease;
         }
 
         .stat-card:hover {
-            transform: translateY(-3px);
+            transform: translateY(-4px);
             box-shadow: var(--card-shadow-hover);
         }
 
@@ -157,6 +215,11 @@ $transaksi = $keuangan->tampilkanTransaksi();
             align-items: center;
             justify-content: center;
             font-size: 1.4rem;
+            transition: transform 0.3s var(--ease-smooth);
+        }
+
+        .stat-card:hover .icon-box {
+            transform: scale(1.08);
         }
 
         .icon-income {
@@ -194,7 +257,7 @@ $transaksi = $keuangan->tampilkanTransaksi();
             border: 1px solid var(--border-subtle);
             padding: 0.65rem 0.95rem;
             font-size: 0.95rem;
-            transition: all 0.2s;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease;
         }
 
         .form-control:focus, .form-select:focus {
@@ -208,6 +271,7 @@ $transaksi = $keuangan->tampilkanTransaksi();
             border-color: var(--border-subtle);
             color: var(--text-muted);
             font-weight: 600;
+            transition: background-color 0.25s ease, border-color 0.25s ease;
         }
 
         .input-group .form-control {
@@ -221,13 +285,17 @@ $transaksi = $keuangan->tampilkanTransaksi();
             padding: 0.75rem 1.25rem;
             font-weight: 600;
             letter-spacing: 0.2px;
-            transition: all 0.2s;
+            transition: transform 0.2s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth), filter 0.2s ease;
         }
 
         .btn-submit:hover {
-            background: linear-gradient(135deg, #1d4ed8, #4338ca);
-            transform: translateY(-1px);
-            box-shadow: 0 6px 15px rgba(37, 99, 235, 0.25);
+            filter: brightness(1.06);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98) translateY(0);
         }
 
         /* Table Styling */
@@ -251,6 +319,12 @@ $transaksi = $keuangan->tampilkanTransaksi();
             vertical-align: middle;
             border-bottom: 1px solid var(--border-subtle);
             font-size: 0.925rem;
+        }
+
+        .table-custom tbody tr {
+            animation: rowPopIn 0.4s var(--ease-smooth) both;
+            animation-delay: calc(var(--row-index, 0) * 0.04s);
+            transition: background-color 0.18s ease;
         }
 
         .table-custom tbody tr:last-child td {
@@ -284,6 +358,14 @@ $transaksi = $keuangan->tampilkanTransaksi();
 
         [data-bs-theme="dark"] .badge-soft-danger {
             color: #f87171;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
@@ -321,7 +403,7 @@ $transaksi = $keuangan->tampilkanTransaksi();
 
         <!-- OUTPUT PESAN / NOTIFIKASI -->
         <?php if (!empty($pesan)) : ?>
-            <div class="alert alert-primary alert-dismissible fade show border-0 shadow-sm rounded-3 mb-4 d-flex align-items-center" role="alert">
+            <div class="alert alert-primary alert-dismissible fade show border-0 shadow-sm rounded-3 mb-4 d-flex align-items-center anim-enter" role="alert">
                 <i class="bi bi-info-circle-fill me-2 fs-5"></i>
                 <div><?= htmlspecialchars($pesan) ?></div>
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -332,7 +414,7 @@ $transaksi = $keuangan->tampilkanTransaksi();
         <div class="row g-4 mb-4">
 
             <!-- Pemasukan -->
-            <div class="col-md-4">
+            <div class="col-md-4 anim-enter anim-delay-1">
                 <div class="custom-card stat-card p-4 h-100">
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-body-secondary fw-semibold small text-uppercase">Total Pemasukan</span>
@@ -347,7 +429,7 @@ $transaksi = $keuangan->tampilkanTransaksi();
             </div>
 
             <!-- Pengeluaran -->
-            <div class="col-md-4">
+            <div class="col-md-4 anim-enter anim-delay-2">
                 <div class="custom-card stat-card p-4 h-100">
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-body-secondary fw-semibold small text-uppercase">Total Pengeluaran</span>
@@ -362,7 +444,7 @@ $transaksi = $keuangan->tampilkanTransaksi();
             </div>
 
             <!-- Saldo Akhir -->
-            <div class="col-md-4">
+            <div class="col-md-4 anim-enter anim-delay-3">
                 <div class="custom-card stat-card card-saldo p-4 h-100">
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-white-50 fw-semibold small text-uppercase">Saldo Akhir</span>
@@ -382,7 +464,7 @@ $transaksi = $keuangan->tampilkanTransaksi();
         <div class="row g-4">
 
             <!-- FORM INPUT TRANSAKSI -->
-            <div class="col-lg-4">
+            <div class="col-lg-4 anim-enter anim-delay-3">
                 <div class="custom-card p-4">
                     <div class="d-flex align-items-center gap-2 mb-4">
                         <i class="bi bi-plus-circle-fill text-primary fs-5"></i>
@@ -430,7 +512,7 @@ $transaksi = $keuangan->tampilkanTransaksi();
             </div>
 
             <!-- TABEL RIWAYAT TRANSAKSI -->
-            <div class="col-lg-8">
+            <div class="col-lg-8 anim-enter anim-delay-4">
                 <div class="custom-card overflow-hidden h-100">
                     <div class="p-4 border-bottom d-flex align-items-center justify-content-between">
                         <div class="d-flex align-items-center gap-2">
@@ -455,9 +537,9 @@ $transaksi = $keuangan->tampilkanTransaksi();
                             <tbody>
                                 <?php if (count($transaksi) > 0) : ?>
                                     <?php $no = 1; ?>
-                                    <?php foreach ($transaksi as $data) : ?>
+                                    <?php foreach ($transaksi as $index => $data) : ?>
                                         <?php $isPemasukan = strtolower($data["jenis"]) === "pemasukan"; ?>
-                                        <tr>
+                                        <tr style="--row-index: <?= min($index, 12) ?>;">
                                             <td class="text-body-secondary fw-medium"><?= $no++ ?></td>
                                             <td>
                                                 <?php if ($isPemasukan) : ?>
@@ -501,7 +583,7 @@ $transaksi = $keuangan->tampilkanTransaksi();
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Script Toggle Tema Gelap / Terang -->
+    <!-- Script Toggle Tema Gelap / Terang + Animasi Ikon -->
     <script>
         (function() {
             const htmlEl = document.documentElement;
@@ -509,7 +591,7 @@ $transaksi = $keuangan->tampilkanTransaksi();
             const themeIcon = document.getElementById('themeIcon');
             const themeLabel = document.getElementById('themeLabel');
 
-            function updateButton(theme) {
+            function updateButton(theme, animate = false) {
                 if (theme === 'dark') {
                     themeIcon.className = 'bi bi-sun-fill text-warning';
                     themeLabel.textContent = 'Mode Terang';
@@ -517,16 +599,22 @@ $transaksi = $keuangan->tampilkanTransaksi();
                     themeIcon.className = 'bi bi-moon-stars-fill';
                     themeLabel.textContent = 'Mode Gelap';
                 }
+
+                if (animate) {
+                    themeIcon.classList.remove('icon-spin');
+                    void themeIcon.offsetWidth;
+                    themeIcon.classList.add('icon-spin');
+                }
             }
 
-            updateButton(htmlEl.getAttribute('data-bs-theme'));
+            updateButton(htmlEl.getAttribute('data-bs-theme'), false);
 
             toggleBtn.addEventListener('click', function() {
                 const current = htmlEl.getAttribute('data-bs-theme');
                 const next = current === 'dark' ? 'light' : 'dark';
                 htmlEl.setAttribute('data-bs-theme', next);
                 localStorage.setItem('keuangan-theme', next);
-                updateButton(next);
+                updateButton(next, true);
             });
         })();
     </script>
