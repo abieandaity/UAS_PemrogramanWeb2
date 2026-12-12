@@ -1,5 +1,7 @@
+
 <?php
 
+session_start();
 require_once "Keuangan.php";
 
 // Membuat Object
@@ -31,12 +33,20 @@ $transaksi = $keuangan->tampilkanTransaksi();
 ?>
 
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-bs-theme="light">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistem Informasi Keuangan</title>
+
+    <!-- Terapkan tema tersimpan lebih awal agar tidak berkedip -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('keuangan-theme') || 'light';
+            document.documentElement.setAttribute('data-bs-theme', savedTheme);
+        })();
+    </script>
 
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,16 +55,38 @@ $transaksi = $keuangan->tampilkanTransaksi();
 
     <!-- Bootstrap 5.3 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    
+
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
         :root {
             --bg-body: #f4f6f9;
+            --bg-header: #ffffff;
+            --bg-card: #ffffff;
+            --border-subtle: #e2e8f0;
             --text-main: #1e293b;
             --text-muted: #64748b;
+            --table-head-bg: #f8fafc;
+            --table-hover-bg: #f8fafc;
+            --input-group-bg: #f8fafc;
+            --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
+            --card-shadow-hover: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
             --card-radius: 16px;
+        }
+
+        [data-bs-theme="dark"] {
+            --bg-body: #0b1120;
+            --bg-header: #111827;
+            --bg-card: #111827;
+            --border-subtle: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --table-head-bg: #0f172a;
+            --table-hover-bg: rgba(30, 41, 59, 0.55);
+            --input-group-bg: #1e293b;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+            --card-shadow-hover: 0 14px 30px -5px rgba(0, 0, 0, 0.5);
         }
 
         body {
@@ -62,14 +94,16 @@ $transaksi = $keuangan->tampilkanTransaksi();
             background-color: var(--bg-body);
             color: var(--text-main);
             padding-bottom: 3rem;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
 
         /* Navbar / Header */
         .app-header {
-            background: #ffffff;
-            border-bottom: 1px solid #e2e8f0;
+            background: var(--bg-header);
+            border-bottom: 1px solid var(--border-subtle);
             padding: 1.25rem 0;
             margin-bottom: 2rem;
+            transition: background-color 0.25s ease, border-color 0.25s ease;
         }
 
         .brand-icon {
@@ -84,18 +118,34 @@ $transaksi = $keuangan->tampilkanTransaksi();
             font-size: 1.25rem;
         }
 
+        .btn-theme-toggle {
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            padding: 0.5rem 0.85rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-theme-toggle:hover {
+            border-color: #3b82f6;
+            color: #3b82f6;
+        }
+
         /* Cards */
         .custom-card {
-            background: #ffffff;
-            border: 1px solid #eef2f6;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
             border-radius: var(--card-radius);
-            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease, border-color 0.25s ease;
         }
 
         .stat-card:hover {
             transform: translateY(-3px);
-            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+            box-shadow: var(--card-shadow-hover);
         }
 
         /* Icon Box in Stat Cards */
@@ -110,20 +160,20 @@ $transaksi = $keuangan->tampilkanTransaksi();
         }
 
         .icon-income {
-            background-color: #dcfce7;
-            color: #16a34a;
+            background-color: rgba(22, 163, 74, 0.15);
+            color: #22c55e;
         }
 
         .icon-expense {
-            background-color: #fee2e2;
-            color: #dc2626;
+            background-color: rgba(220, 38, 38, 0.15);
+            color: #f87171;
         }
 
         /* Card Saldo Utama dengan Gradasi Modern */
         .card-saldo {
             background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
             color: #ffffff;
-            border: none;
+            border: 1px solid rgba(56, 189, 248, 0.2);
         }
 
         .card-saldo .icon-box {
@@ -135,13 +185,13 @@ $transaksi = $keuangan->tampilkanTransaksi();
         .form-label {
             font-weight: 600;
             font-size: 0.875rem;
-            color: #334155;
+            color: var(--text-main);
             margin-bottom: 0.4rem;
         }
 
         .form-control, .form-select {
             border-radius: 10px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid var(--border-subtle);
             padding: 0.65rem 0.95rem;
             font-size: 0.95rem;
             transition: all 0.2s;
@@ -149,14 +199,14 @@ $transaksi = $keuangan->tampilkanTransaksi();
 
         .form-control:focus, .form-select:focus {
             border-color: #3b82f6;
-            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
         }
 
         .input-group-text {
             border-radius: 10px 0 0 10px;
-            background-color: #f8fafc;
-            border-color: #cbd5e1;
-            color: #64748b;
+            background-color: var(--input-group-bg);
+            border-color: var(--border-subtle);
+            color: var(--text-muted);
             font-weight: 600;
         }
 
@@ -186,20 +236,20 @@ $transaksi = $keuangan->tampilkanTransaksi();
         }
 
         .table-custom thead th {
-            background-color: #f8fafc;
-            color: #64748b;
+            background-color: var(--table-head-bg);
+            color: var(--text-muted);
             font-size: 0.78rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.6px;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid var(--border-subtle);
             padding: 1rem 1.25rem;
         }
 
         .table-custom tbody td {
             padding: 1rem 1.25rem;
             vertical-align: middle;
-            border-bottom: 1px solid #f1f5f9;
+            border-bottom: 1px solid var(--border-subtle);
             font-size: 0.925rem;
         }
 
@@ -208,24 +258,32 @@ $transaksi = $keuangan->tampilkanTransaksi();
         }
 
         .table-custom tbody tr:hover {
-            background-color: #f8fafc;
+            background-color: var(--table-hover-bg);
         }
 
         /* Soft Badges */
         .badge-soft-success {
-            background-color: #dcfce7;
-            color: #15803d;
+            background-color: rgba(22, 163, 74, 0.15);
+            color: #16a34a;
             font-weight: 600;
             padding: 0.45em 0.8em;
             border-radius: 8px;
         }
 
         .badge-soft-danger {
-            background-color: #fee2e2;
-            color: #b91c1c;
+            background-color: rgba(220, 38, 38, 0.15);
+            color: #dc2626;
             font-weight: 600;
             padding: 0.45em 0.8em;
             border-radius: 8px;
+        }
+
+        [data-bs-theme="dark"] .badge-soft-success {
+            color: #4ade80;
+        }
+
+        [data-bs-theme="dark"] .badge-soft-danger {
+            color: #f87171;
         }
     </style>
 </head>
@@ -235,19 +293,26 @@ $transaksi = $keuangan->tampilkanTransaksi();
     <!-- TOP HEADER -->
     <header class="app-header">
         <div class="container">
-            <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center justify-content-between gap-2">
                 <div class="d-flex align-items-center gap-3">
                     <div class="brand-icon">
                         <i class="bi bi-wallet2"></i>
                     </div>
                     <div>
                         <h5 class="mb-0 fw-bold">Sistem Informasi Keuangan</h5>
-                        <small class="text-muted">Catat dan pantau arus kas secara real-time</small>
+                        <small class="text-body-secondary">Catat dan pantau arus kas secara real-time</small>
                     </div>
                 </div>
-                <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill d-none d-sm-inline-block">
-                    <i class="bi bi-calendar3 me-1"></i> <?= date('d M Y') ?>
-                </span>
+
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-body-secondary text-body-secondary border px-3 py-2 rounded-pill d-none d-md-inline-block">
+                        <i class="bi bi-calendar3 me-1"></i> <?= date('d M Y') ?>
+                    </span>
+                    <button type="button" id="themeToggle" class="btn-theme-toggle" aria-label="Ganti tema gelap atau terang">
+                        <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+                        <span class="ms-1 d-none d-sm-inline" id="themeLabel">Mode Gelap</span>
+                    </button>
+                </div>
             </div>
         </div>
     </header>
@@ -270,7 +335,7 @@ $transaksi = $keuangan->tampilkanTransaksi();
             <div class="col-md-4">
                 <div class="custom-card stat-card p-4 h-100">
                     <div class="d-flex align-items-center justify-content-between mb-3">
-                        <span class="text-muted fw-semibold small text-uppercase">Total Pemasukan</span>
+                        <span class="text-body-secondary fw-semibold small text-uppercase">Total Pemasukan</span>
                         <div class="icon-box icon-income">
                             <i class="bi bi-arrow-down-left"></i>
                         </div>
@@ -285,7 +350,7 @@ $transaksi = $keuangan->tampilkanTransaksi();
             <div class="col-md-4">
                 <div class="custom-card stat-card p-4 h-100">
                     <div class="d-flex align-items-center justify-content-between mb-3">
-                        <span class="text-muted fw-semibold small text-uppercase">Total Pengeluaran</span>
+                        <span class="text-body-secondary fw-semibold small text-uppercase">Total Pengeluaran</span>
                         <div class="icon-box icon-expense">
                             <i class="bi bi-arrow-up-right"></i>
                         </div>
@@ -372,7 +437,7 @@ $transaksi = $keuangan->tampilkanTransaksi();
                             <i class="bi bi-clock-history text-primary fs-5"></i>
                             <h5 class="fw-bold mb-0">Riwayat Transaksi</h5>
                         </div>
-                        <span class="badge bg-light text-dark border">
+                        <span class="badge bg-body-secondary text-body border">
                             <?= count($transaksi) ?> Data
                         </span>
                     </div>
@@ -393,7 +458,7 @@ $transaksi = $keuangan->tampilkanTransaksi();
                                     <?php foreach ($transaksi as $data) : ?>
                                         <?php $isPemasukan = strtolower($data["jenis"]) === "pemasukan"; ?>
                                         <tr>
-                                            <td class="text-muted fw-medium"><?= $no++ ?></td>
+                                            <td class="text-body-secondary fw-medium"><?= $no++ ?></td>
                                             <td>
                                                 <?php if ($isPemasukan) : ?>
                                                     <span class="badge-soft-success">
@@ -405,7 +470,7 @@ $transaksi = $keuangan->tampilkanTransaksi();
                                                     </span>
                                                 <?php endif; ?>
                                             </td>
-                                            <td class="fw-medium text-dark">
+                                            <td class="fw-medium">
                                                 <?= htmlspecialchars($data["keterangan"]) ?>
                                             </td>
                                             <td class="text-end fw-bold <?= $isPemasukan ? 'text-success' : 'text-danger' ?>">
@@ -416,7 +481,7 @@ $transaksi = $keuangan->tampilkanTransaksi();
                                 <?php else : ?>
                                     <tr>
                                         <td colspan="4" class="text-center py-5">
-                                            <div class="text-muted">
+                                            <div class="text-body-secondary">
                                                 <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
                                                 <p class="mb-0 fw-medium">Belum ada riwayat transaksi</p>
                                                 <small>Silakan tambahkan transaksi baru melalui formulir di samping.</small>
@@ -433,8 +498,38 @@ $transaksi = $keuangan->tampilkanTransaksi();
         </div>
     </div>
 
-    <!-- Bootstrap JS Bundle (untuk tombol tutup alert) -->
+    <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Script Toggle Tema Gelap / Terang -->
+    <script>
+        (function() {
+            const htmlEl = document.documentElement;
+            const toggleBtn = document.getElementById('themeToggle');
+            const themeIcon = document.getElementById('themeIcon');
+            const themeLabel = document.getElementById('themeLabel');
+
+            function updateButton(theme) {
+                if (theme === 'dark') {
+                    themeIcon.className = 'bi bi-sun-fill text-warning';
+                    themeLabel.textContent = 'Mode Terang';
+                } else {
+                    themeIcon.className = 'bi bi-moon-stars-fill';
+                    themeLabel.textContent = 'Mode Gelap';
+                }
+            }
+
+            updateButton(htmlEl.getAttribute('data-bs-theme'));
+
+            toggleBtn.addEventListener('click', function() {
+                const current = htmlEl.getAttribute('data-bs-theme');
+                const next = current === 'dark' ? 'light' : 'dark';
+                htmlEl.setAttribute('data-bs-theme', next);
+                localStorage.setItem('keuangan-theme', next);
+                updateButton(next);
+            });
+        })();
+    </script>
 </body>
 
 </html>
